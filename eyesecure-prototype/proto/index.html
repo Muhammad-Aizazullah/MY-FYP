@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>EyeSecure</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div id="auth">
+        <form class="card af" id="aForm" novalidate>
+            <div class="logo" style="text-align:center;font-size:22px">Eye<span>Secure</span></div>
+            <p class="sub" style="text-align:center">Multi-camera video investigation</p>
+            <label for="aEmail" class="mu">Email</label><input type="email" id="aEmail" autocomplete="username"><label
+                for="aPw" class="mu">Password</label><input type="password" id="aPw" autocomplete="current-password">
+            <div class="err" id="aErr" role="alert"></div><button class="b p" style="width:100%" id="aGo">Sign
+                In</button>
+        </form>
+    </div>
+    <div class="app" id="app" style="display:none">
+        <nav id="nav" aria-label="Primary"></nav>
+        <main>
+            <div class="top">
+                <h1 id="pgTitle"></h1><span class="sp"></span><button class="b" data-a="theme"
+                    aria-label="Toggle light or dark mode">🌓</button><button class="b" data-a="go" data-id="alerts"
+                    title="Alerts">🔔 <span id="bellN"></span></button><span class="av" id="av"></span>
+            </div>
+            <div class="pg">
+                <section class="view" id="v-dash">
+                    <h2>Overview</h2>
+                    <p class="sub">Camera status and recent alerts, from the server.</p>
+                    <div class="stats" id="stats"></div>
+                    <div class="dgrid">
+                        <div>
+                            <h3>Cameras</h3>
+                            <div class="grid" id="live"></div>
+                        </div>
+                        <div class="card"><b>Recent alerts</b>
+                            <div id="dashAl"></div>
+                        </div>
+                    </div>
+                </section>
+                <section class="view" id="v-search">
+                    <h2>Search Footage</h2>
+                    <p class="sub">Queries are run by the search service.</p>
+                    <form class="card" id="sForm" novalidate>
+                        <div class="row"><input type="text" id="q" aria-label="Query"
+                                placeholder="e.g. Find activity near the main gate."><select id="sCam"
+                                aria-label="Scope"></select></div>
+                        <div class="row" style="margin-top:8px"><label>From <input type="datetime-local"
+                                    id="sFrom"></label><label>To <input type="datetime-local" id="sTo"></label><button
+                                class="b p" id="sGo">Search</button></div>
+                        <div class="err" id="sErr" role="alert"></div>
+                    </form>
+                    <div class="card" id="res"><span class="mu">Enter a query to begin.</span></div>
+                </section>
+                <section class="view" id="v-recon">
+                    <h2>Incidents</h2>
+                    <div class="card" id="incList"></div>
+                    <div class="card" id="incDet" style="display:none"></div>
+                </section>
+                <section class="view" id="v-alerts">
+                    <h2>Alerts</h2>
+                    <div id="alerts"></div>
+                </section>
+                <section class="view" id="v-cams">
+                    <h2>Cameras</h2>
+                    <div class="card">
+                        <div class="row"><input type="text" id="cName" placeholder="Camera name"
+                                aria-label="Camera name"><input type="text" id="cLoc" placeholder="Location"
+                                aria-label="Location"><input type="text" id="cUrl" placeholder="Stream address"
+                                aria-label="Stream address"><button class="b p" data-a="addCam">Add Camera</button>
+                        </div>
+                        <div class="err" id="cErr" role="alert"></div>
+                    </div>
+                    <div id="camList"></div>
+                    <h2 style="margin-top:20px">Security Rules</h2>
+                    <div class="card">
+                        <div class="row"><input type="text" id="rName" placeholder="Rule name"
+                                aria-label="Rule name"><select id="rCam" aria-label="Camera"></select><select id="rCond"
+                                aria-label="Condition">
+                                <option value="restricted-area">Restricted-area entry</option>
+                                <option value="loitering">Loitering</option>
+                            </select><input type="number" id="rSec" min="1" value="10" style="width:90px"
+                                aria-label="Seconds"><button class="b p" data-a="addRule">Save Changes</button></div>
+                        <div class="err" id="rErr" role="alert"></div>
+                    </div>
+                    <div id="rules"></div>
+                </section>
+                <section class="view" id="v-users">
+                    <h2>Users</h2>
+                    <div class="card">
+                        <div class="row"><input type="text" id="uN" placeholder="Full name"
+                                aria-label="Full name"><input type="email" id="uE" placeholder="Email"
+                                aria-label="Email"><select id="uR" aria-label="Role">
+                                <option value="operator">Security Operator</option>
+                                <option value="admin">Admin</option>
+                            </select><button class="b p" data-a="addUser">Add User</button></div>
+                        <div class="err" id="uErr" role="alert"></div>
+                    </div>
+                    <div class="card" id="uList" style="overflow-x:auto"></div>
+                </section>
+                <section class="view" id="v-set">
+                    <h2>Manage Profile</h2>
+                    <div class="card" id="pp"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

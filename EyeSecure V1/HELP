@@ -1,0 +1,4 @@
+sqlitebrowser "/home/hp/Documents/FINAL Year Project Data/BUILD SYSTEM/eyesecure.db"
+
+
+.venv/bin/python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

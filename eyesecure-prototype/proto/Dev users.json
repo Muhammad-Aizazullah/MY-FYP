@@ -1,0 +1,2 @@
+[{"id":"u1","name":"Admin User","email":"admin@eyesecure.com","password":"admin123","role":"admin"},
+ {"id":"u2","name":"Operator User","email":"operator@eyesecure.com","password":"operator123","role":"operator"}]

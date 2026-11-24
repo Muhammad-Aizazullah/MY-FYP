@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>EyeSecure</title>
+    <style>
+:root{--bg:#f5f6f8;--sf:#fff;--tx:#14181f;--mu:#667085;--bd:#e3e6ec;--ac:#2563eb;--ac2:#e8effd;--rd:#dc2626;--gn:#16a34a;--cam:#1c2430;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1319;--sf:#171c24;--tx:#e8ebf0;--mu:#98a2b3;--bd:#262d38;--ac:#5b8def;--ac2:#1d2a44;--cam:#0b0e13;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1319;--sf:#171c24;--tx:#e8ebf0;--mu:#98a2b3;--bd:#262d38;--ac:#5b8def;--ac2:#1d2a44;--cam:#0b0e13;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{display:flex;min-height:100vh}
+nav{width:200px;background:var(--sf);border-right:1px solid var(--bd);padding:14px 10px;position:sticky;top:0;height:100vh;flex-shrink:0}
+.logo{font-weight:700;font-size:17px;padding:4px 8px 14px}.logo span{color:var(--ac)}
+nav button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;color:var(--mu);padding:9px 10px;border-radius:8px;font:inherit;cursor:pointer;margin-bottom:2px}
+nav button.on{background:var(--ac2);color:var(--ac);font-weight:600}
+main{flex:1;padding:20px;min-width:0;max-width:1100px}
+h2{margin:0 0 4px;font-size:20px}.sub{color:var(--mu);margin:0 0 16px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.cam{background:var(--cam);border-radius:10px;aspect-ratio:16/10;position:relative;overflow:hidden;color:#cbd5e1;padding:8px;display:flex;flex-direction:column;justify-content:space-between}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gn);display:inline-block}.dot.off{background:#94a3b8}
+input,select,button.b{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+button.b{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button.d{color:var(--rd)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input[type=text],.row>input[type=email],.row>input[type=password],.row>select{flex:1;min-width:180px}
+.ev{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}.ev:last-child{border:0}
+.t{font-variant-numeric:tabular-nums;color:var(--mu);width:62px;flex-shrink:0}.tag{background:var(--ac2);color:var(--ac);border-radius:6px;padding:1px 7px;font-size:12px}
+.al{border-left:4px solid var(--rd)}.al.ok{border-color:var(--gn);opacity:.7}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:14px}.stats b{font-size:22px;display:block}
+.mu{color:var(--mu)}.sp{flex:1}.view{display:none}.view.on{display:block}
+@media(max-width:720px){.app{flex-direction:column}nav{width:100%;height:auto;position:sticky;top:0;z-index:5;display:flex;overflow-x:auto;padding:8px;border:0;border-bottom:1px solid var(--bd)}.logo{display:none}nav button{white-space:nowrap;width:auto;gap:6px}main{padding:14px}}
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.af{width:100%;max-width:380px}.af input,.af select{width:100%;margin-bottom:10px}.err{color:var(--rd);min-height:18px;margin-bottom:8px}
+nav{width:220px}main{max-width:none;padding:0}
+.top{position:sticky;top:0;z-index:4;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;padding:10px 24px}.top h1{font-size:15px;margin:0;font-weight:600}.top input{max-width:360px;flex:1}
+.pg{padding:24px;max-width:1400px}.av{width:30px;height:30px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}@media(max-width:1000px){.dgrid{grid-template-columns:1fr}}
+table.tb{width:100%;border-collapse:collapse}.tb th{text-align:left;color:var(--mu);font-weight:500;font-size:12px;padding:8px;border-bottom:1px solid var(--bd)}.tb td{padding:10px 8px;border-bottom:1px solid var(--bd)}
+</style>
+</head>
+
+<body>
+    <div id="auth">
+        <form class="card af" id="aForm" novalidate>
+            <div class="logo" style="text-align:center;font-size:22px">Eye<span>Secure</span></div>
+            <p class="sub" style="text-align:center">Multi-camera video investigation</p>
+            <label for="aEmail" class="mu">Email</label><input type="email" id="aEmail" autocomplete="username">
+            <label for="aPw" class="mu">Password</label><input type="password" id="aPw" autocomplete="current-password">
+            <div class="err" id="aErr" role="alert"></div>
+            <button class="b p" style="width:100%" id="aGo">Sign In</button>
+        </form>
+    </div>
+    <div class="app" id="app" style="display:none">
+        <nav id="nav" aria-label="Primary"></nav>
+        <main>
+            <div class="top">
+                <h1 id="pgTitle"></h1><span class="sp"></span>
+                <button class="b" data-a="theme" aria-label="Toggle theme">🌓</button>
+                <button class="b" data-a="go" data-id="alerts" title="Alerts">🔔 <span id="bellN"></span></button>
+                <span class="av" id="av"></span>
+            </div>
+            <div class="pg">
+                <!-- Dashboard View -->
+                <section class="view" id="v-dash">
+                    <h2>Overview</h2>
+                    <p class="sub">Camera status and recent alerts from the server.</p>
+                    <div class="stats" id="stats"></div>
+                    <div class="dgrid">
+                        <div>
+                            <h3>Cameras</h3>
+                            <div class="grid" id="live"></div>
+                        </div>
+                        <div class="card"><b>Recent alerts</b>
+                            <div id="dashAl"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Live Monitoring View -->
+                <section class="view" id="v-monitoring">
+                    <h2>Live Monitoring</h2>
+                    <p class="sub">Real-time CCTV streams connected via WiFi / URL streams.</p>
+                    <div class="grid" id="monitoringGrid"></div>
+                </section>
+
+                <!-- Search Footage View -->
+                <section class="view" id="v-search">
+                    <h2>Search Footage</h2>
+                    <form class="card" id="sForm" novalidate>
+                        <div class="row"><input type="text" id="q" placeholder="Search query (e.g. gate)..."><select id="sCam"></select></div>
+                        <div class="row" style="margin-top:8px"><button class="b p" id="sGo">Search</button></div>
+                        <div class="err" id="sErr" role="alert"></div>
+                    </form>
+                    <div class="card" id="res"><span class="mu">Enter a query to begin.</span></div>
+                </section>
+
+                <!-- Incidents View -->
+                <section class="view" id="v-recon">
+                    <h2>Incidents</h2>
+                    <div class="card" id="incList"></div>
+                    <div class="card" id="incDet" style="display:none"></div>
+                </section>
+
+                <!-- Alerts View -->
+                <section class="view" id="v-alerts">
+                    <h2>Alerts</h2>
+                    <div id="alerts"></div>
+                </section>
+
+                <!-- Camera Management View -->
+                <section class="view" id="v-cams">
+                    <h2>Cameras</h2>
+                    <div class="card">
+                        <div class="row">
+                            <input type="text" id="cName" placeholder="Camera name">
+                            <input type="text" id="cLoc" placeholder="Location">
+                            <input type="text" id="cUrl" placeholder="Stream URL (e.g. rtsp://... or https://...)">
+                            <button class="b p" data-a="addCam">Add Camera</button>
+                        </div>
+                        <div class="err" id="cErr" role="alert"></div>
+                    </div>
+                    <div id="camList"></div>
+                    <h2 style="margin-top:20px">Security Rules</h2>
+                    <div class="card">
+                        <div class="row"><input type="text" id="rName" placeholder="Rule name"><select id="rCam"></select><select id="rCond"><option value="restricted-area">Restricted-area entry</option><option value="loitering">Loitering</option></select><input type="number" id="rSec" min="1" value="10" style="width:90px"><button class="b p" data-a="addRule">Add Rule</button></div>
+                        <div class="err" id="rErr" role="alert"></div>
+                    </div>
+                    <div id="rules"></div>
+                </section>
+
+                <!-- User Management View (Admin Full Control) -->
+                <section class="view" id="v-users">
+                    <h2>User Management</h2>
+                    <p class="sub">Add users, update profiles, toggle roles, and manage access credentials securely.</p>
+                    <div class="card">
+                        <h3>Add New User</h3>
+                        <div class="row" style="margin-top:10px">
+                            <input type="text" id="uN" placeholder="Full Name">
+                            <input type="email" id="uE" placeholder="Email Address">
+                            <input type="password" id="uP" placeholder="Temporary Password">
+                            <select id="uR">
+                                <option value="operator">Security Operator</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                            <button class="b p" data-a="addUser">Create User</button>
+                        </div>
+                        <div class="err" id="uErr" role="alert" style="margin-top:8px"></div>
+                    </div>
+
+                    <!-- User Filter & Search Toolbar -->
+                    <div class="card row" style="justify-content:space-between">
+                        <input type="text" id="userSearch" placeholder="Search users by name or email..." style="max-width:320px">
+                        <select id="roleFilter" style="max-width:200px">
+                            <option value="">All Roles</option>
+                            <option value="admin">Admin Only</option>
+                            <option value="operator">Operator Only</option>
+                        </select>
+                    </div>
+
+                    <div class="card" id="uList" style="overflow-x:auto"></div>
+                </section>
+
+                <!-- Edit User Section -->
+                <div class="card" id="editUserCard" style="display:none; border:2px solid var(--ac);">
+                    <h3>Edit User Account</h3>
+                    <input type="hidden" id="editUid">
+                    <div class="row" style="margin-top:10px">
+                        <input type="text" id="editName" placeholder="Full Name">
+                        <input type="email" id="editEmail" placeholder="Email">
+                        <select id="editRole">
+                            <option value="operator">Security Operator</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                        <select id="editStatus">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                        <button class="b p" data-a="saveEditUser">Save Changes</button>
+                        <button class="b" data-a="cancelEditUser">Cancel</button>
+                    </div>
+                    <div class="err" id="editErr" role="alert" style="margin-top:8px"></div>
+                </div>
+
+                <!-- Manage Profile View -->
+                <section class="view" id="v-set">
+                    <h2>Manage Profile</h2>
+                    <div class="card" id="pp"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^(https?:\/\/|\/)/.test(u||'')?u:'';
+try{const th=localStorage.getItem('theme');if(th)document.documentElement.dataset.theme=th}catch{}
+const API=window.EYESECURE_API||'/api'; 
+async function api(p,o={}){let r;try{r=await fetch(API+p,{credentials:'include',headers:{'Content-Type':'application/json'},...o})}catch{throw{k:'net'}}
+ if(r.status==401)throw{k:'auth'};if(!r.ok)throw{k:'srv',s:r.status,resp:r};return r.status==204?null:r.json()}
+const T={dash:'Overview',monitoring:'Live Monitoring',search:'Search Footage',recon:'Incidents',alerts:'Alerts',cams:'Cameras',users:'Users',set:'Manage Profile'};
+const ACC={admin:['dash','monitoring','cams','users','alerts','set'],operator:['dash','monitoring','search','recon','alerts','set']};
+const NEED={dash:['cameras','alerts'],monitoring:['cameras'],cams:['cameras','rules'],users:['users'],alerts:['alerts'],recon:['incidents'],search:['cameras'],set:[]};
+let me=null,cur='dash',busy=0;const D={};
+const errText=e=>e.k=='net'?'Service unavailable.':e.k=='auth'?'Session expired.':'Request failed.';
+async function load(k){D[k]={s:'loading',items:[]};draw();try{const d=await api('/'+k);D[k]={s:'ok',items:d.items||d}}catch(e){if(e.k=='auth')return logout();D[k]={s:'error',key:k,m:errText(e),items:[]}}draw()}
+function st(k,empty,f){const r=D[k];if(!r||r.s=='loading')return'<p class="mu">Loading…</p>';if(r.s==='error')return`<div class="err">${r.m}</div>`;return r.items.length?f(r.items):`<p class="mu">${empty}</p>`}
+const ok=k=>D[k]&&D[k].s=='ok'?D[k].items:null;
+function nav(){$('nav').innerHTML='<div class="logo">Eye<span>Secure</span></div>'+(me?`<div class="mu" style="padding:0 10px 8px"><b style="color:var(--tx)">${esc(me.name)}</b><br>${me.role=='admin'?'Admin':'Security Operator'}</div>`+ACC[me.role].map(v=>`<button data-a="go" data-id="${v}" class="${v==cur?'on':''}">${T[v]}</button>`).join('')+'<button data-a="out">Sign Out</button>':'')}
+function go(v){if(!me)return;if(!ACC[me.role].includes(v))v='dash';cur=v;$('pgTitle').textContent=T[v];history.replaceState(null,'','#'+v);document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));nav();NEED[v].forEach(load);if(v=='set')drawMe();draw();window.scrollTo(0,0)}
+
+const camTile=c=>`<div class="cam"><div><span class="dot ${c.connection=='online'?'':'off'}"></span> ${esc(c.name)}</div><div style="font-size:11px">${esc(c.location)}</div>${c.streamUrl?`<img src="${safe(c.streamUrl)}" style="width:100%;max-height:100px;object-fit:cover;border-radius:4px" alt="Stream">`:'<div style="color:#94a3b8;font-size:11px">Offline / No URL</div>'}</div>`;
+
+function draw(){if(!me)return;const A=ok('alerts');$('bellN').textContent=A?A.filter(a=>!a.read).length:'';
+ if(cur=='dash'){const c=ok('cameras');$('stats').innerHTML=[['Cameras online',c?c.filter(x=>x.connection=='online').length+'/'+c.length:'—'],['Unread alerts',A?A.filter(a=>!a.read).length:'—']].map(s=>`<div class="card" style="margin:0"><b>${s[1]}</b><span class="mu">${s[0]}</span></div>`).join('');
+  $('live').innerHTML=st('cameras','No cameras configured.',i=>i.slice(0,9).map(camTile).join(''));
+  $('dashAl').innerHTML=st('alerts','No alerts.',i=>i.slice(0,4).map(a=>`<div class="ev"><b>${esc(a.description)}</b></div>`).join(''))}
+ if(cur=='monitoring'){$('monitoringGrid').innerHTML=st('cameras','No CCTV cameras configured. Add them in the Cameras tab.',i=>i.map(c=>`<div class="cam" style="aspect-ratio:16/9"><div><span class="dot ${c.connection=='online'?'':'off'}"></span> <b>${esc(c.name)}</b> (${esc(c.location)})</div>${c.streamUrl?`<img src="${safe(c.streamUrl)}" style="width:100%;height:100%;object-fit:contain;background:#000" alt="Live Feed">`:'<div class="mu" style="margin:auto">No stream URL provided.</div>'}</div>`).join(''))}
+ if(cur=='alerts')$('alerts').innerHTML=st('alerts','No alerts.',i=>i.map(a=>`<div class="card al ${a.read?'ok':''}"><b>${esc(a.description)}</b><div class="mu">${esc(a.camera)} · ${esc(a.time)}</div></div>`).join(''));
+ if(cur=='recon' && me.role=='operator')$('incList').innerHTML=st('incidents','No incidents.',i=>i.map(x=>`<div class="ev"><b>${esc(x.description)}</b><div class="mu">${esc(x.camera)}</div></div>`).join(''));
+ if(cur=='cams' && me.role=='admin'){
+  $('camList').innerHTML=st('cameras','No cameras.',i=>i.map(c=>`<div class="card row"><span class="dot ${c.connection=='online'?'':'off'}"></span><div class="sp"><b>${esc(c.name)}</b><div class="mu">${esc(c.location)} · URL: ${esc(c.streamUrl || 'None')}</div></div><button class="b d" data-a="delCam" data-id="${esc(c.id)}">Remove</button></div>`).join(''));
+  $('rCam').innerHTML=(ok('cameras')||[]).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  $('rules').innerHTML=st('rules','No rules.',i=>i.map(r=>`<div class="card row"><div class="sp"><b>${esc(r.name)}</b></div><button class="b d" data-a="delRule" data-id="${esc(r.id)}">Remove</button></div>`).join(''))}
+ if(cur=='users' && me.role=='admin'){
+  const usersList = ok('users');
+  if(usersList){
+    const q = ($('userSearch')?.value||'').toLowerCase();
+    const rf = $('roleFilter')?.value||'';
+    const filtered = usersList.filter(u=>(!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) && (!rf || u.role===rf));
+    $('uList').innerHTML=filtered.length ? '<table class="tb"><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr>'+filtered.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td><span class="tag">${esc(u.role)}</span></td><td>${esc(u.status||'Active')}</td><td>${esc(u.createdAt||'—')}</td><td><button class="b" data-a="prepEditUser" data-id="${esc(u.id)}" data-name="${esc(u.name)}" data-email="${esc(u.email)}" data-role="${esc(u.role)}" data-status="${esc(u.status||'Active')}">Edit</button> <button class="b d" data-a="delUser" data-id="${esc(u.id)}">Delete</button></td></tr>`).join('')+'</table>' : '<p class="mu">No users matching search criteria.</p>';
+  }
+ }
+}
+function drawMe(){$('pp').innerHTML=`<div class="row"><input type="text" id="pN" value="${esc(me.name)}"><input type="email" id="pE" value="${esc(me.email)}"><button class="b p" data-a="saveMe">Save Profile</button></div><div class="err" id="pMsg"></div>`}
+async function mut(p,o,k,el){try{const r=await api(p,o);if(k)load(k);if(el)$(el).textContent='';return r}catch(e){if(e.s && e.resp){try{const body=await e.resp.json();if(el)$(el).textContent=body.detail||errText(e)}catch{if(el)$(el).textContent=errText(e)}}else{if(el)$(el).textContent=errText(e)}}}
+
+document.addEventListener('input', e => {
+  if(e.target.id === 'userSearch' || e.target.id === 'roleFilter') draw();
+});
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,j=x=>({method:'POST',body:JSON.stringify(x)});
+ if(a=='go')go(id);
+ else if(a=='out')await logout(true);
+ else if(a=='theme'){const d=document.documentElement,n=d.dataset.theme=='dark'?'light':'dark';d.dataset.theme=n;localStorage.setItem('theme',n)}
+ else if(a=='delCam')mut('/cameras/'+encodeURIComponent(id),{method:'DELETE'},'cameras','cErr');
+ else if(a=='delRule')mut('/rules/'+encodeURIComponent(id),{method:'DELETE'},'rules','rErr');
+ else if(a=='addCam'){const n=$('cName').value.trim(),l=$('cLoc').value.trim(),u=$('cUrl').value.trim();if(!n||!l){$('cErr').textContent='Name and location are required.';return}
+  if(await mut('/cameras',j({name:n,location:l,streamAddress:u}),'cameras','cErr'))$('cName').value=$('cLoc').value=$('cUrl').value=''}
+ else if(a=='addRule'){const n=$('rName').value.trim();if(!n||!$('rCam').value){$('rErr').textContent='Rule name and camera required.';return}
+  if(await mut('/rules',j({name:n,cameraId:$('rCam').value,condition:$('rCond').value,durationSeconds:+$('rSec').value}),'rules','rErr'))$('rName').value=''}
+ else if(a=='addUser'){
+  const n=$('uN').value.trim(),m=$('uE').value.trim(),p=$('uP').value.trim(),r=$('uR').value;
+  if(!n||!m||!p){$('uErr').textContent='All fields including password are required.';return}
+  const res=await mut('/users',{method:'POST',body:JSON.stringify({name:n,email:m,password:p,role:r})},'users','uErr');
+  if(res!==undefined){$('uN').value=$('uE').value=$('uP').value='';$('uErr').textContent='';}
+ }
+ else if(a=='prepEditUser'){
+  $('editUid').value = id;
+  $('editName').value = b.dataset.name;
+  $('editEmail').value = b.dataset.email;
+  $('editRole').value = b.dataset.role;
+  $('editStatus').value = b.dataset.status;
+  $('editUserCard').style.display = 'block';
+  $('editUserCard').scrollIntoView({behavior:'smooth'});
+ }
+ else if(a=='cancelEditUser'){
+  $('editUserCard').style.display = 'none';
+ }
+ else if(a=='saveEditUser'){
+  const uid = $('editUid').value;
+  const n = $('editName').value.trim();
+  const m = $('editEmail').value.trim();
+  const r = $('editRole').value;
+  const s = $('editStatus').value;
+  if(!n||!m){$('editErr').textContent='Name and email are required.';return}
+  const res = await api('/users/'+encodeURIComponent(uid), {method:'PUT', body:JSON.stringify({name:n, email:m, role:r, status:s})});
+  if(res!==undefined){
+    $('editUserCard').style.display = 'none';
+    load('users');
+  }
+ }
+ else if(a=='delUser'){
+  if(confirm('Are you sure you want to delete this user?')){
+    await mut('/users/'+encodeURIComponent(id), {method:'DELETE'}, 'users', 'uErr');
+  }
+ }
+ else if(a=='saveMe'){const n=$('pN').value.trim(),m=$('pE').value.trim();
+  try{await api('/me',{method:'PUT',body:JSON.stringify({name:n,email:m})});me.name=n;me.email=m;nav();$('pMsg').textContent='Saved successfully';$('pMsg').style.color='var(--gn)'}catch(e){$('pMsg').textContent='Failed to save profile'}}
+});
+$('sForm').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;
+ try{const r=await api('/search',{method:'POST',body:JSON.stringify({query:q,scope:'global'})});
+  $('res').innerHTML=r.results.map(x=>`<div class="ev">${esc(x.description)} - <b>${esc(x.camera)}</b></div>`).join('')||'No results'}catch{}};
+$('aForm').onsubmit=async e=>{e.preventDefault();const m=$('aEmail').value.trim(),p=$('aPw').value;
+ try{await api('/auth/sign-in',{method:'POST',body:JSON.stringify({email:m,password:p})});await boot()}catch{$('aErr').textContent='Invalid credentials.'}};
+async function boot(){try{me=await api('/auth/session')}catch{me=null;$('auth').style.display='';return}
+ $('auth').style.display='none';$('app').style.display='flex';load('alerts');go(location.hash.slice(1)||'dash')}
+async function logout(manual){
+    try{if(manual)await api('/auth/sign-out',{method:'POST'})}catch{}
+    me=null;for(const k in D)delete D[k];
+    $('app').style.display='none';$('auth').style.display='flex';
+    $('aPw').value='';$('aErr').textContent=manual?'':'Session expired. Sign in again.';
+    history.replaceState(null,'','#');
+}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)||'dash'));
+boot();
+</script>
+</body>
+</html>
