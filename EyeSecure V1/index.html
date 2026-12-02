@@ -91,6 +91,20 @@ h3 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
 .card { background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 
+.camera-wall { display:flex; flex-wrap:wrap; align-items:flex-start; gap:16px; }
+.camera-card { position:relative; display:flex; flex-direction:column; flex:0 1 420px; width:420px; max-width:100%; height:300px; min-width:280px; min-height:220px; resize:both; overflow:auto; background:var(--cam); color:#cbd5e1; border:1px solid rgba(255,255,255,.12); border-radius:9px; box-shadow:var(--shadow-md); }
+.camera-card.pinned { border:2px solid var(--ac); }
+.camera-card-head { display:flex; align-items:center; gap:10px; justify-content:space-between; padding:9px 10px; background:rgba(0,0,0,.55); cursor:grab; user-select:none; }
+.camera-card-head:active { cursor:grabbing; }
+.camera-card-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+.camera-card-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.camera-card-actions button { border:1px solid rgba(255,255,255,.25); background:#172033; color:#e2e8f0; border-radius:5px; padding:4px 8px; font:inherit; font-size:11px; cursor:pointer; }
+.camera-card-actions button.is-pinned { background:var(--ac); border-color:var(--ac); color:#fff; }
+.camera-card-feed { display:block; width:100%; height:calc(100% - 42px); min-height:0; flex:1; object-fit:contain; background:#000; }
+.camera-card-empty { flex:1; display:grid; place-items:center; color:#94a3b8; text-align:center; padding:18px; }
+.camera-wall-hint { width:100%; color:var(--mu); font-size:12px; margin:0 0 2px; }
+@media(max-width:600px) { .camera-card { width:100% !important; min-width:0; resize:vertical; } }
+
 .cam { background: var(--cam); border-radius: 8px; aspect-ratio: 16/10; position: relative; overflow: hidden; color: #cbd5e1; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(255,255,255,0.06); box-shadow: inset 0 1px 1px rgba(255,255,255,0.05); }
 .cam-header { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 500; background: rgba(0,0,0,0.4); padding: 6px 10px; border-radius: 6px; backdrop-filter: blur(4px); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gn); display: inline-block; box-shadow: 0 0 8px var(--gn); }
@@ -337,6 +351,34 @@ const T={dash:'Overview',monitoring:'Live Monitoring',search:'Search Footage',re
 const ACC={admin:['dash','monitoring','cams','users','alerts','set'],operator:['dash','monitoring','search','recon','alerts','set']};
 const NEED={dash:['cameras','alerts'],monitoring:['cameras'],cams:['cameras','rules'],users:['users'],alerts:['alerts'],recon:['incidents'],search:['cameras'],set:[]};
 let me=null,cur='dash',busy=0;const D={};
+let monitoringSignature='';
+let wallObserver=null;
+const wallKey='eyesecure-camera-wall-v1';
+function readWall(){try{return JSON.parse(localStorage.getItem(wallKey)||'{}')}catch{return {}}}
+function writeWall(v){try{localStorage.setItem(wallKey,JSON.stringify(v))}catch{}}
+function cameraWall(items){
+ const state=readWall(),order=state.order||[],pinned=state.pinned||[],sizes=state.sizes||{};
+ const sorted=[...items].sort((a,b)=>{const ap=pinned.includes(a.id)?0:1,bp=pinned.includes(b.id)?0:1;if(ap!==bp)return ap-bp;const ai=order.indexOf(a.id),bi=order.indexOf(b.id);return (ai<0?9999:ai)-(bi<0?9999:bi)});
+ const cards=sorted.map(c=>{
+  const z=sizes[c.id]||{},size=(z.width?'width:'+z.width+'px;':'')+(z.height?'height:'+z.height+'px;':'');
+  const isPinned=pinned.includes(c.id);
+  const head='<div class="camera-card-head" draggable="true" data-drag-camera="'+esc(c.id)+'"><span class="camera-card-name"><span class="dot '+(c.connection==='online'?'':'off')+'"></span> '+esc(c.name)+' <span style="color:#94a3b8;font-weight:400">'+esc(c.location)+'</span></span><span class="camera-card-actions"><button type="button" class="'+(isPinned?'is-pinned':'')+'" data-a="pinCam" data-id="'+esc(c.id)+'">'+(isPinned?'Pinned':'Pin')+'</button></span></div>';
+  const feed=c.streamUrl?'<img class="camera-card-feed" src="'+safe(c.streamUrl)+'" alt="'+esc(c.name)+' live feed">':'<div class="camera-card-empty">No stream URL provided.</div>';
+  return '<article class="camera-card '+(isPinned?'pinned':'')+'" data-camera-card="'+esc(c.id)+'" style="'+size+'">'+head+feed+'</article>';
+ }).join('');
+ return '<div class="camera-wall-hint">Drag a camera header to rearrange it. Use the bottom-right corner to resize. Pinned cameras stay at the top.</div><div class="camera-wall">'+cards+'</div>';
+}
+function watchCameraWall(){
+ if(wallObserver)wallObserver.disconnect();
+ const cards=[...document.querySelectorAll('[data-camera-card]')];
+ if(typeof ResizeObserver==='undefined')return;
+ wallObserver=new ResizeObserver(entries=>{
+  const state=readWall();state.sizes=state.sizes||{};
+  for(const entry of entries){const id=entry.target.dataset.cameraCard;const r=entry.target.getBoundingClientRect();if(r.width>0&&r.height>0)state.sizes[id]={width:Math.round(r.width),height:Math.round(r.height)}}
+  writeWall(state);
+ });
+ cards.forEach(card=>wallObserver.observe(card));
+}
 const errText=e=>e.k=='net'?'Service unavailable.':e.k=='auth'?'Session expired.':'Request failed.';
 async function load(k){D[k]={s:'loading',items:[]};draw();try{const d=await api('/'+k);D[k]={s:'ok',items:d.items||d}}catch(e){if(e.k=='auth')return logout();D[k]={s:'error',key:k,m:errText(e),items:[]}}draw()}
 function st(k,empty,f){const r=D[k];if(!r||r.s=='loading')return'<p class="mu" style="padding:4px 0">Loading feed data…</p>';if(r.s==='error')return`<div class="err">${r.m}</div>`;return r.items.length?f(r.items):`<p class="mu" style="padding:4px 0">${empty}</p>`}
@@ -359,7 +401,17 @@ function draw(){if(!me)return;const A=ok('alerts');$('bellN').textContent=A?A.fi
  if(cur=='dash'){const c=ok('cameras');$('stats').innerHTML=[['Online Cameras',c?c.filter(x=>x.connection=='online').length+' / '+c.length:'—'],['Unread Notifications',A?A.filter(a=>!a.read).length:'—']].map(s=>`<div class="stat-card"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('');
   $('live').innerHTML=st('cameras','No cameras configured.',i=>i.slice(0,4).map(camTile).join(''));
   $('dashAl').innerHTML=st('alerts','No recent alerts recorded.',i=>i.slice(0,4).map(a=>`<div class="ev"><span class="t">${esc(a.time||'Now')}</span><div class="sp"><b>${esc(a.description)}</b><div class="mu" style="font-size:11.5px">${esc(a.camera)}</div></div></div>`).join(''))}
- if(cur=='monitoring'){$('monitoringGrid').innerHTML=st('cameras','No CCTV cameras configured. Add them in the Cameras tab.',i=>i.map(c=>`<div class="cam" style="aspect-ratio:16/9"><div class="cam-header"><span><span class="dot ${c.connection=='online'?'':'off'}"></span> ${esc(c.name)}</span><span>${esc(c.location)}</span></div>${c.streamUrl?`<img src="${safe(c.streamUrl)}" style="width:100%;height:100%;object-fit:contain;background:#000;border-radius:4px;margin-top:8px" alt="Live Feed">`:'<div class="mu" style="margin:auto">No stream URL provided.</div>'}</div>`).join(''))}
+ if(cur=='monitoring'){
+  const cameras=ok('cameras');
+  if(cameras){
+   const signature=JSON.stringify(cameras.map(c=>[c.id,c.name,c.location,c.connection,c.streamUrl]));
+   if(signature!==monitoringSignature){
+    $('monitoringGrid').innerHTML=cameras.length?cameraWall(cameras):'<p class="mu">No CCTV cameras configured. Add them in the Cameras tab.</p>';
+    monitoringSignature=signature;
+    watchCameraWall();
+   }
+  } else if(D.cameras&&D.cameras.s==='error') $('monitoringGrid').innerHTML=st('cameras','No CCTV cameras configured.',()=> '');
+ }
  if(cur=='alerts')$('alerts').innerHTML=st('alerts','No alerts in log.',i=>i.map(a=>`<div class="card al ${a.read?'ok':''}" style="margin-bottom:10px"><b>${esc(a.description)}</b><div class="mu" style="margin-top:4px;font-size:12px">${esc(a.camera)} &bull; ${esc(a.time)}</div></div>`).join(''));
  if(cur=='recon' && me.role=='operator')$('incList').innerHTML=st('incidents','No incidents logged.',i=>i.map(x=>`<div class="ev"><b>${esc(x.description)}</b><div class="mu">${esc(x.camera)}</div></div>`).join(''));
  if(cur=='cams' && me.role=='admin'){
@@ -379,12 +431,28 @@ function draw(){if(!me)return;const A=ok('alerts');$('bellN').textContent=A?A.fi
 function drawMe(){$('pp').innerHTML=`<div class="row"><input type="text" id="pN" value="${esc(me.name)}"><input type="email" id="pE" value="${esc(me.email)}"><button class="b p" data-a="saveMe">Save Profile</button></div><div class="err" id="pMsg" style="margin-top:10px"></div>`}
 async function mut(p,o,k,el){try{const r=await api(p,o);if(k)load(k);if(el)$(el).textContent='';return r}catch(e){if(e.s && e.resp){try{const body=await e.resp.json();if(el)$(el).textContent=body.detail||errText(e)}catch{if(el)$(el).textContent=errText(e)}}else{if(el)$(el).textContent=errText(e)}}}
 
+document.addEventListener('dragstart',e=>{const h=e.target.closest('[data-drag-camera]');if(!h)return;e.dataTransfer.setData('text/plain',h.dataset.dragCamera);e.dataTransfer.effectAllowed='move'});
+document.addEventListener('dragover',e=>{if(e.target.closest('[data-camera-card]'))e.preventDefault()});
+document.addEventListener('drop',e=>{
+ const target=e.target.closest('[data-camera-card]');if(!target)return;e.preventDefault();
+ const from=e.dataTransfer.getData('text/plain'),to=target.dataset.cameraCard;if(!from||!to||from===to)return;
+ const state=readWall(),order=state.order||[],ids=[...document.querySelectorAll('[data-camera-card]')].map(x=>x.dataset.cameraCard);
+ const list=[...new Set([...order.filter(x=>ids.includes(x)),...ids])],a=list.indexOf(from),b=list.indexOf(to);
+ if(a>=0&&b>=0){list.splice(a,1);list.splice(b,0,from)}
+ state.order=list;writeWall(state);monitoringSignature='';draw();watchCameraWall();
+});
+
 document.addEventListener('input', e => {
   if(e.target.id === 'userSearch' || e.target.id === 'roleFilter') draw();
 });
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,j=x=>({method:'POST',body:JSON.stringify(x)});
  if(a=='go')go(id);
+ else if(a=='pinCam'){
+  const state=readWall();state.pinned=state.pinned||[];
+  state.pinned=state.pinned.includes(id)?state.pinned.filter(x=>x!==id):[...state.pinned,id];
+  writeWall(state);monitoringSignature='';draw();watchCameraWall();
+ }
  else if(a=='out')await logout(true);
  else if(a=='theme'){const d=document.documentElement,n=d.dataset.theme=='dark'?'light':'dark';d.dataset.theme=n;localStorage.setItem('theme',n)}
  else if(a=='delCam')mut('/cameras/'+encodeURIComponent(id),{method:'DELETE'},'cameras','cErr');
